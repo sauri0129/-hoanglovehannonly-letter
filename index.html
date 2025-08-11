@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Love Letter with Red Heart and Interaction</title>
+<style>
+  /* Reset và cơ bản */
+  body {
+    margin: 0;
+    height: 100vh;
+    background-color: #ffe4e6; /* nền hồng nhẹ */
+    font-family: Georgia, serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  /* Container chính chứa trái tim + thư */
+  .container {
+    position: relative;
+    width: 70vw;
+    max-width: 700px;
+    height: 400px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 40px;
+  }
+
+  /* Trái tim đỏ bo tròn, zoom in/out */
+  .heart {
+    flex-shrink: 0;
+    width: 70%;
+    max-width: 280px;
+    aspect-ratio: 1 / 1;
+    background-color: #e60039;
+    clip-path: path('M 50 15 Q 65 0 80 15 Q 95 35 80 60 Q 50 90 50 90 Q 50 90 20 60 Q 5 35 20 15 Q 35 0 50 15 Z');
+    box-shadow: 0 0 20px #cc002b;
+    border-radius: 20px;
+    border: 4px solid #ff6699;
+    animation: pulse 3s ease-in-out infinite;
+    position: relative;
+    user-select: none;
+  }
+
+  /* Viền LED chạy quanh trái tim */
+  .heart::before {
+    content: '';
+    position: absolute;
+    top: -4px; left: -4px; right: -4px; bottom: -4px;
+    border-radius: 20px;
+    border: 4px solid;
+    border-image: linear-gradient(90deg, #ff66cc, #ff0066, #ff66cc, #ff0066);
+    border-image-slice: 1;
+    animation: led-run 4s linear infinite;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  @keyframes led-run {
+    0% {
+      border-image-source: linear-gradient(90deg, #ff66cc, #ff0066, #ff66cc, #ff0066);
+    }
+    50% {
+      border-image-source: linear-gradient(270deg, #ff66cc, #ff0066, #ff66cc, #ff0066);
+    }
+    100% {
+      border-image-source: linear-gradient(90deg, #ff66cc, #ff0066, #ff66cc, #ff0066);
+    }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+
+  /* Lá thư trắng đóng */
+  .envelope-closed {
+    width: 280px;
+    height: 200px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  /* Góc tam giác trên lá thư đóng */
+  .envelope-closed::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 90px;
+    background: #f9f9f9;
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    box-shadow: inset 0 -3px 4px rgba(0,0,0,0.05);
+  }
+
+  /* Lá thư mở */
+  .envelope-open {
+    width: 280px;
+    height: 250px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+    padding: 30px 20px 20px 20px;
+    box-sizing: border-box;
+    user-select: none;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  /* Nội dung thư */
+  .letter-text {
+    font-family: Georgia, serif;
+    font-size: 1.3rem;
+    line-height: 1.4;
+    color: #222;
+    user-select: text;
+    text-align: center;
+    min-height: 100px;
+  }
+
+  /* Chữ nổi bật */
+  .highlight {
+    font-weight: 900;
+    color: #d6007a;
+    font-style: italic;
+    font-size: 1.5rem;
+    text-shadow: 0 0 8px #ff66b2;
+  }
+
+  /* Nút YES NO ẩn lúc đầu */
+  .buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 240px;
+    display: none;
+  }
+
+  button {
+    width: 100px;
+    height: 45px;
+    border-radius: 8px;
+    font-weight: 700;
+    border: none;
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.3s ease;
+    color: white;
+  }
+  button:active {
+    transform: scale(0.95);
+  }
+  .yes {
+    background-color: #005eff;
+  }
+  .no {
+    background-color: #e23b5b;
+  }
+
+  /* Hộp YAY */
+  .yay-box {
+    display: none;
+    background-color: #ffffcc;
+    color: #222;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 20px;
+    font-weight: 700;
+    text-align: center;
+    font-size: 1.3rem;
+    user-select:none;
+    max-width: 280px;
+    box-shadow: 0 0 15px #f7d06a;
+  }
+
+  /* Hoa rơi */
+  .flower {
+    position: fixed;
+    top: -50px;
+    font-size: 24px;
+    animation: fall 3s linear forwards;
+    pointer-events:none;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(100vh) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  /* Canvas pháo hoa */
+  canvas#fireworks {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events:none;
+    z-index: 9999;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" role="main" aria-label="Love letter interaction">
+
+  <!-- Trái tim đỏ bên trái -->
+  <div class="heart" id="heart" aria-label="Red heart, click to open letter" tabindex="0" role="button"></div>
+
+  <!-- Lá thư đóng -->
+  <div class="envelope-closed" id="envelope" aria-label="Closed love letter, click to open" tabindex="0" role="button" title="Click để mở lá thư"></div>
+
+</div>
+
+<!-- Lá thư mở + nội dung + nút -->
+<div class="envelope-open" id="openLetter" style="display:none;" role="region" aria-live="polite" aria-label="Opened love letter content">
+  <p class="letter-text">
+    Đi date với anh vào ngày 29/8 nha <span class="highlight">Thục Hân :3 !</span>
+  </p>
+  <div class="buttons" id="buttons">
+    <button class="yes" id="yesBtn" aria-label="Yes">YES</button>
+    <button class="no" id="noBtn" aria-label="No">NO</button>
+  </div>
+  <div class="yay-box" id="yayBox" role="alert" aria-live="assertive">
+    YAY! Hy vọng sẽ có một ngày trọn vẹn với em.
+  </div>
+</div>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+  const heart = document.getElementById('heart');
+  const envelope = document.getElementById('envelope');
+  const openLetter = document.getElementById('openLetter');
+  const buttons = document.getElementById('buttons');
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const yayBox = document.getElementById('yayBox');
+  const canvas = document.getElementById('fireworks');
+  const ctx = canvas.getContext('2d');
+
+  // Resize canvas
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  class Particle {
+    constructor(x, y, vx, vy, radius, color){
+      this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+      this.radius = radius; this.color = color;
+      this.alpha = 1; this.life = 100;
+    }
+    update(){
+      this.x += this.vx;
+      this.y += this.vy;
+      this.vy += 0.05;
+      this.alpha -= 0.015;
+      this.life--;
+    }
+    draw(ctx){
+      ctx.save();
+      ctx.globalAlpha = Math.max(this.alpha, 0);
+      ctx.beginPath();
+      ctx.fillStyle = this.color;
+      ctx.shadowColor = this.color;
+      ctx.shadowBlur = 8;
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  let particles = [];
+  let animationId;
+
+  function random(min, max) { return Math.random() * (max - min) + min; }
+
+  function createFirework(x, y){
+    const count = 40;
+    for(let i = 0; i < count; i++){
+      const angle = Math.random() * Math.PI * 2;
+      const speed = random(2, 5);
+      const vx = Math.cos(angle) * speed;
+      const vy = Math.sin(angle) * speed;
+      const radius = random(2, 4);
+      const hue = Math.floor(random(300, 340));
+      const color = `hsl(${hue}, 80%, 70%)`;
+      particles.push(new Particle(x, y, vx, vy, radius, color));
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for(let i = particles.length -1; i >= 0; i--){
+      const p = particles[i];
+      p.update();
+      if(p.alpha <= 0 || p.life <= 0){
+        particles.splice(i,1);
+        continue;
+      }
+      p.draw(ctx);
+    }
+    if(particles.length > 0){
+      animationId = requestAnimationFrame(animate);
+    } else {
+      cancelAnimationFrame(animationId);
+    }
+  }
+
+  function spawnFlowers(num){
+    for(let i = 0; i < num; i++){
+      const flower = document.createElement('div');
+      flower.textContent = '🌸';
+      flower.className = 'flower';
+      flower.style.left = Math.random() * window.innerWidth + 'px';
+      flower.style.top = '-30px';
+      flower.style.fontSize = '20px';
+      document.body.appendChild(flower);
+      setTimeout(() => {
+        flower.style.transform = `translateY(${window.innerHeight + 40}px) rotate(${Math.random()*720}deg)`;
+        flower.style.opacity = 0;
+      }, 30);
+      setTimeout(() => flower.remove(), 3300);
+    }
+  }
+
+  // Mở thư khi click envelope hoặc heart
+  function openLetterFunc(){
+    envelope.style.display = 'none';
+    openLetter.style.display = 'flex';
+    buttons.style.display = 'flex';
+  }
+
+  envelope.addEventListener('click', openLetterFunc);
+  envelope.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      openLetterFunc();
+    }
+  });
+
+  heart.addEventListener('click', openLetterFunc);
+  heart.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      openLetterFunc();
+    }
+  });
+
+  // NO bấm => YES phóng to
+  noBtn.addEventListener('click', () => {
+    yesBtn.style.transition = 'transform 0.3s ease';
+    yesBtn.style.transform = 'scale(1.3)';
+    setTimeout(() => yesBtn.style.transform = 'scale(1.5)', 250);
+  });
+
+  // YES bấm => hiện YAY, hoa rơi, pháo hoa
+  yesBtn.addEventListener('click', () => {
+    yayBox.style.display = 'block';
+
+    // Hoa chạy vào giữa màn hình
+    const flowerRun = document.createElement('div');
+    flowerRun.textContent = '🌸';
+    flowerRun.className = 'flower';
+    flowerRun.style.left = '-50px';
+    flowerRun.style.top = (window.innerHeight / 2) + 'px';
+    flowerRun.style.fontSize = '40px';
+    flowerRun.style.transition = 'left 1.2s ease-out';
+    flowerRun.style.pointerEvents = 'none';
+    document.body.appendChild(flowerRun);
+
+    setTimeout(() => {
+      flowerRun.style.left = (window.innerWidth / 2) + 'px';
+    }, 30);
+
+    setTimeout(() => {
+      flowerRun.remove();
+
+      const rect = yayBox.getBoundingClientRect();
+      createFirework(rect.left + rect.width/2, rect.top + rect.height/2);
+      createFirework(rect.left + rect.width/2 + 30, rect.top + rect.height/2 - 10);
+      createFirework(rect.left + rect.width/2 - 30, rect.top + rect.height/2 + 10);
+      animate();
+
+      spawnFlowers(25);
+    }, 1300);
+  });
+</script>
+
+</body>
+</html>
